@@ -27,8 +27,9 @@ public class Main {
 
             System.out.println("1. Register New Identity");
             System.out.println("2. Verify Existing Identity");
-            System.out.println("3. Display Registered Identities");
-            System.out.println("4. Exit");
+            System.out.println("3. retrieve registered information");
+            System.out.println("4. Display Registered Identities");
+            System.out.println("5. Exit");
 
             System.out.print("\nEnter your choice: ");
             String choice = input.nextLine().trim();
@@ -42,12 +43,13 @@ public class Main {
                 case "2":
                     verifyIdentity(input, manager);
                     break;
-
-                case "3":
+                 case "3":
+                    retrieveIdentity(input, manager);
+                    break;
+                case "4":
                     displayIdentities(manager);
                     break;
-
-                case "4":
+                case "5":
                     running = false;
                     System.out.println("\nThank you for using our system!");
                     break;
@@ -230,4 +232,51 @@ public class Main {
         System.out.println("\nTotal registered identities: "
                 + manager.getTotalRegisteredIdentities());
     }
+    private static void retrieveIdentity(
+        Scanner input, IdentityManager manager) {
+
+    System.out.println("\n--- RETRIEVE IDENTITY ---");
+
+    System.out.println("1. National ID (CNIC)");
+    System.out.println("2. Student ID");
+
+    System.out.print("Choose identity type: ");
+    String choice = input.nextLine().trim();
+
+    if (choice.equals("1")) {
+
+        System.out.print("Enter CNIC: ");
+        String cnic = input.nextLine().trim();
+
+        NationalID found = manager.findByCNIC(cnic);
+
+        if (found != null) {
+            System.out.println("\nIdentity found!");
+            found.displayIdentityDetails();
+        } else {
+            System.out.println("\nNo registered identity found.");
+        }
+
+    } else if (choice.equals("2")) {
+
+        System.out.print("Enter Student ID: ");
+        String studentID = input.nextLine().trim();
+
+        System.out.print("Enter University Name: ");
+        String university = input.nextLine().trim();
+
+        StudentID found =
+                manager.findByStudentID(studentID, university);
+
+        if (found != null) {
+            System.out.println("\nIdentity found!");
+            found.displayIdentityDetails();
+        } else {
+            System.out.println("\nNo registered identity found.");
+        }
+
+    } else {
+        System.out.println("Invalid identity type.");
+    }
+        }
 }
