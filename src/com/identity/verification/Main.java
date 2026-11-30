@@ -2,10 +2,6 @@ package com.identity.verification;
 
 import java.util.Scanner;
 import java.util.ArrayList;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
-
 import com.identity.verification.model.Identity;
 import com.identity.verification.model.NationalID;
 import com.identity.verification.model.StudentID;
@@ -288,120 +284,26 @@ public class Main {
     }
 
     // === SIMPLE FORM DATE PICKER ===
+    
     private static String pickDateForm(Scanner input) {
-        LocalDate today = LocalDate.now();
-
         while (true) {
-            System.out.println("\nDate of Birth (or type full date like 01/10/2006 or 1.10.2006):");
 
-            int year;
-            while (true) {
-                System.out.print("Year (1900-" + today.getYear() + "): ");
-                String raw = input.nextLine().trim();
+        System.out.print("\nEnter Date of Birth (DD/MM/YYYY): ");
 
-                LocalDate quick = tryParseQuickDate(raw, today);
-                if (quick != null) {
-                    return confirmDate(input, quick);
-                }
+        String date = input.nextLine().trim();
 
-                try {
-                    year = Integer.parseInt(raw);
-                    if (year >= 1900 && year <= today.getYear()) {
-                        break;
-                    }
-                    System.out.println("Enter a year between 1900 and " + today.getYear() + ".");
-                } catch (NumberFormatException e) {
-                    System.out.println("Enter a 4-digit year (e.g., 2006) or full date (e.g., 01/10/2006).");
-                }
-            }
+        if (InputValidator.isValidDate(date)) {
 
-            int month;
-            while (true) {
-                System.out.print("Month (1-12): ");
-                String raw = input.nextLine().trim();
-                try {
-                    month = Integer.parseInt(raw);
-                    if (month >= 1 && month <= 12) {
-                        break;
-                    }
-                    System.out.println("Month must be between 1 and 12.");
-                } catch (NumberFormatException e) {
-                    System.out.println("Enter a number from 1 to 12.");
-                }
-            }
+            return date;
 
-            int maxDay = YearMonth.of(year, month).lengthOfMonth();
-            int day;
-            while (true) {
-                System.out.print("Day (1-" + maxDay + "): ");
-                String raw = input.nextLine().trim();
-                try {
-                    day = Integer.parseInt(raw);
-                    if (day >= 1 && day <= maxDay) {
-                        break;
-                    }
-                    System.out.println("Day must be between 1 and " + maxDay + ".");
-                } catch (NumberFormatException e) {
-                    System.out.println("Enter a number from 1 to " + maxDay + ".");
-                }
-            }
+        } else {
 
-            LocalDate chosen = LocalDate.of(year, month, day);
-            if (chosen.isAfter(today)) {
-                System.out.println("Date of birth cannot be in the future. Try again.");
-                continue;
-            }
-
-            String confirmed = confirmDate(input, chosen);
-            if (confirmed != null) {
-                return confirmed;
-            }
+            System.out.println(
+                    "Invalid date! Enter a valid date in DD/MM/YYYY format.");
         }
     }
+}
 
-    private static LocalDate tryParseQuickDate(String raw, LocalDate today) {
-        if (!raw.contains("/") && !raw.contains("-") && !raw.contains(".")) {
-            return null;
-        }
-        String normalized = raw.replace(".", "/").replace("-", "/");
-        String[] parts = normalized.split("/");
-        if (parts.length != 3) {
-            return null;
-        }
-        try {
-            int d = Integer.parseInt(parts[0].trim());
-            int m = Integer.parseInt(parts[1].trim());
-            int y = Integer.parseInt(parts[2].trim());
-            if (y < 1900 || y > today.getYear() || m < 1 || m > 12) {
-                return null;
-            }
-            int maxDay = YearMonth.of(y, m).lengthOfMonth();
-            if (d < 1 || d > maxDay) {
-                return null;
-            }
-            LocalDate date = LocalDate.of(y, m, d);
-            return date.isAfter(today) ? null : date;
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
 
-    private static String confirmDate(Scanner input, LocalDate date) {
-        String monthShort = date.getMonth().toString().substring(0, 3);
-        System.out.println("\n+------+------+--------+");
-        System.out.println("|  DD  |  MM  |  YYYY  |");
-        System.out.printf("|  %02d  |  %02d  |  %04d  |%n",
-                date.getDayOfMonth(), date.getMonthValue(), date.getYear());
-        System.out.println("+------+------+--------+");
-        System.out.println("Selected: " + String.format("%02d", date.getDayOfMonth())
-                + " " + monthShort + " " + date.getYear());
-
-        System.out.print("Confirm date? (Y/N, Enter = Y): ");
-        String ans = input.nextLine().trim().toUpperCase();
-        if (ans.isEmpty() || ans.equals("Y") || ans.equals("YES")) {
-            return date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        }
-        return null;
-    }
     // ==================================
 }
